@@ -162,6 +162,7 @@ namespace net {
 void begin() {
   WiFi.mode(WIFI_STA);
   WiFi.setHostname(kHostname);
+  wifiManager.setDebugOutput(false);  // its Serial prints could block like logf did
   wifiManager.setConfigPortalBlocking(false);
   wifiManager.setHostname(kHostname);
   // With saved credentials the portal only opens when the network is unreachable; close it

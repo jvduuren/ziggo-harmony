@@ -25,7 +25,12 @@ void logf(const char* fmt, ...) {
   if (n < 0) return;
   size_t len = min(sizeof(line) - 1, (size_t)(prefix + n));
 
-  Serial.write(reinterpret_cast<const uint8_t*>(line), len);
+  // Only write to USB serial when the line fits right away. With the cable in but no terminal
+  // reading, the USB-Serial/JTAG TX buffer fills up and a write then spins until the host reads,
+  // despite setTxTimeoutMs(0): that stalled startup and key presses for tens of seconds.
+  if (Serial.availableForWrite() >= (int)len) {
+    Serial.write(reinterpret_cast<const uint8_t*>(line), len);
+  }
   std::lock_guard<std::mutex> lock(ringMutex);
   for (size_t i = 0; i < len; i++) {
     ring[head] = line[i];

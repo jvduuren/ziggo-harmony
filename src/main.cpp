@@ -16,9 +16,9 @@
 namespace {
 
 void printHelp() {
-  Serial.println(
+  logf(
       "commands: keys | send <key> | raw <report> <usage> | learn <key> | clear <key> |\n"
-      "          map | status | unpair | scan [seconds] | wifi-reset | restart");
+      "          map | status | unpair | scan [seconds] | wifi-reset | restart\n");
 }
 
 void printStatus() {
