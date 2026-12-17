@@ -7,7 +7,7 @@
 struct IrEvent {
   IrCode code;   // normalized: RC5/RC6 toggle bit cleared
   bool repeat;   // protocol repeat frame (e.g. NEC "button still held")
-  bool toggled;  // RC5/RC6 toggle bit differs from the previous frame: a new press
+  bool toggled;  // same RC5/RC6 code as the previous frame, toggle bit flipped: a new press
 };
 
 namespace ir {
