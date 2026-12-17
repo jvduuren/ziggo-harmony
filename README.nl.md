@@ -133,6 +133,9 @@ log. Geef hem in je router een vast adres (DHCP-reservering). **http://ziggo-rem
 soms ook, maar niet betrouwbaar: als wifi en Bluetooth tegelijk aan staan, slaapt de wifi en mist hij
 de meeste mDNS-vragen.
 
+Zonder opgeslagen wifi-gegevens blijft het setup-netwerk 15 minuten open. Daarna blijft wifi uit tot
+de volgende keer dat de brug stroom krijgt (stekker eruit en er weer in om het opnieuw te proberen).
+
 Kon je niet op tijd verbinden? Staan er al wifi-gegevens in het bordje, dan gaat het setup-netwerk
 na 3 minuten dicht. Herstart dan het bordje, of wis de wifi-gegevens (BOOT 10 s, of `wifi-reset` in de
 seriële console).
@@ -170,8 +173,11 @@ uit de pas, gebruik dan **Help** in de Harmony-app.
 
 ### 4. Knoppen koppelen
 
-**Met het Media-pc-profiel:** importeer [extras/harmony/media-center.txt](extras/harmony/media-center.txt)
-in de webinterface onder "Share or restore mapping" (plak de tekst en klik op **Import**). Klaar.
+**Met het Media-pc-profiel:** niets te doen. Een nieuwe brug (firmware 0.2.4 of later) start met de
+koppeling uit [extras/harmony/media-center.txt](extras/harmony/media-center.txt) ingebouwd, en werkt
+dus ook zonder wifi. Een brug die al een koppeling heeft, houdt die. Wil je naar de ingebouwde, klik
+dan in de webinterface onder "Share or restore mapping" op **Load default** (of `defaults` in de
+seriële console). Met oudere firmware plak je het bestand daar en klik je op **Import**.
 
 **Met een ander apparaat:** klik in de webinterface bij een knop op **Learn** en druk op de
 bijbehorende knop van je Harmony. Herhaal dit voor elke knop. Met **Test** stuur je een toets direct
@@ -212,7 +218,7 @@ Lijkt oranje bij jou groen, zet dan `LED_SWAP_RG` in `platformio.ini` om.
 
 ### Seriële console (USB, 115200 baud)
 
-`keys`, `send <key>`, `learn <key>`, `clear <key>`, `map`, `status`, `unpair`, `wifi-reset`,
+`keys`, `send <key>`, `learn <key>`, `clear <key>`, `map`, `defaults`, `status`, `unpair`, `wifi-reset`,
 `raw <report> <usage>`, `scan [seconden]`
 
 `scan` logt de Bluetooth-advertenties van afstandsbedieningen in de buurt, byte voor byte. Zo is
@@ -228,6 +234,7 @@ uitgezocht welke advertentie de box verwacht.
 | `GET /api/log` | Recente logregels |
 | `POST /update` (multipart, veld `firmware`) | Firmware-update met `firmware.bin` |
 | `GET /api/map`, `POST /api/map` (tekst) | IR-koppelingen exporteren of importeren |
+| `POST /api/map/defaults` | IR-koppelingen vervangen door de ingebouwde (Media-pc) |
 | `POST /api/scan?seconds=60` | Bluetooth-advertenties van afstandsbedieningen in de buurt loggen |
 
 Voor Home Assistant, zie [extras/home-assistant/local-rest-command.yaml](extras/home-assistant/local-rest-command.yaml).

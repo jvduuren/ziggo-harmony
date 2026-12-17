@@ -18,7 +18,7 @@ namespace {
 void printHelp() {
   logf(
       "commands: keys | send <key> | raw <report> <usage> | learn <key> | clear <key> |\n"
-      "          map | status | unpair | scan [seconds] | wifi-reset | restart\n");
+      "          map | defaults | status | unpair | scan [seconds] | wifi-reset | restart\n");
 }
 
 void printStatus() {
@@ -60,6 +60,8 @@ void runCommand(String line) {
     }
   } else if (cmd == "map") {
     Serial.print(keymap::exportText());
+  } else if (cmd == "defaults") {
+    Serial.print(keymap::loadDefaults());
   } else if (cmd == "status") {
     printStatus();
   } else if (cmd == "unpair") {

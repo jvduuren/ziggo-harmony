@@ -4,6 +4,11 @@
 #include <Preferences.h>
 
 #include "ir_input.h"
+#include "log.h"
+
+// The ready-made mapping for the Harmony "Windows Media Center" device, embedded from
+// extras/harmony/media-center.txt (board_build.embed_txtfiles adds the terminating NUL).
+extern const char kDefaultMap[] asm("_binary_extras_harmony_media_center_txt_start");
 
 // Every button of the original remote that reaches the box over BLE, with the exact
 // report and usage it sends. TV power, volume, mute and source are IR-only (they go
@@ -48,6 +53,9 @@ namespace {
 // 1..kMaxCodesPerKey IrCodes, so a mapping saved by older firmware (one code) still loads.
 IrCode codes[sizeof(kKeys) / sizeof(kKeys[0])][kMaxCodesPerKey];
 Preferences prefs;
+// Present once the mapping has been initialised, so a mapping the user cleared stays cleared
+// after a restart. Cannot clash with a key id.
+constexpr const char* kInitKey = "_init";
 
 void save(int index) {
   size_t n = keymap::codeCount(index);
@@ -84,6 +92,25 @@ void load() {
       prefs.getBytes(kKeys[i].id, codes[i], len);
     }
   }
+
+  // First start: give a new bridge the Media Center mapping, so with that Harmony device it
+  // works without Wi-Fi or any setup. A bridge that already has a mapping keeps it.
+  if (!prefs.isKey(kInitKey)) {
+    bool empty = true;
+    for (size_t i = 0; i < kKeyCount; i++) {
+      if (codeCount(i)) empty = false;
+    }
+    if (empty) {
+      logf("[map] first start, loading the default mapping (Harmony Windows Media Center)\n");
+      importText(kDefaultMap);
+    }
+    prefs.putBool(kInitKey, true);
+  }
+}
+
+String loadDefaults() {
+  clearAll();
+  return importText(kDefaultMap);
 }
 
 int find(const char* id) {
@@ -142,6 +169,7 @@ void clear(int index) {
 void clearAll() {
   memset(codes, 0, sizeof(codes));
   prefs.clear();
+  prefs.putBool(kInitKey, true);
 }
 
 String exportText() {

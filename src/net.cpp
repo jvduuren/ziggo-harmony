@@ -132,6 +132,7 @@ void startWeb() {
   });
   web.on("/api/map", HTTP_GET, [] { web.send(200, "text/plain", keymap::exportText()); });
   web.on("/api/map", HTTP_POST, [] { web.send(200, "text/plain", keymap::importText(web.arg("plain"))); });
+  web.on("/api/map/defaults", HTTP_POST, [] { web.send(200, "text/plain", keymap::loadDefaults()); });
   web.on("/api/unpair", HTTP_POST, [] {
     ble::unpair();
     sendOk();
@@ -166,8 +167,19 @@ void begin() {
   wifiManager.setConfigPortalBlocking(false);
   wifiManager.setHostname(kHostname);
   // With saved credentials the portal only opens when the network is unreachable; close it
-  // again after a few minutes and keep retrying the saved network.
-  if (wifiManager.getWiFiIsSaved()) wifiManager.setConfigPortalTimeout(180);
+  // again after a few minutes and keep retrying the saved network. Without credentials Wi-Fi is
+  // optional (the bridge works without it), so don't leave an open network up forever: close the
+  // portal after a while; it opens again at the next power-up.
+  wifiManager.setConfigPortalTimeout(wifiManager.getWiFiIsSaved() ? kPortalTimeoutSavedS
+                                                                  : kPortalTimeoutNewS);
+  wifiManager.setConfigPortalTimeoutCallback([] {
+    if (wifiManager.getWiFiIsSaved()) {
+      logf("[wifi] setup portal closed, retrying the saved network\n");
+    } else {
+      WiFi.mode(WIFI_OFF);  // nothing to connect to: leave the radio to Bluetooth
+      logf("[wifi] setup portal closed, Wi-Fi off until the next power-up\n");
+    }
+  });
   if (wifiManager.autoConnect(kSetupApName)) {
     logf("[wifi] connected to %s\n", WiFi.SSID().c_str());
   } else {

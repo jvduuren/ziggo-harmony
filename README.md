@@ -125,6 +125,9 @@ address, which you find in your router's client list or in the serial log. Give 
 your router (DHCP reservation). **http://ziggo-remote.local** sometimes works too, but not reliably:
 with Wi-Fi and Bluetooth both active the Wi-Fi radio sleeps and misses most mDNS queries.
 
+Without saved Wi-Fi credentials the setup network stays open for 15 minutes; after that Wi-Fi stays
+off until the next power-up (unplug the bridge and plug it back in to try again).
+
 Missed the setup network? If the board already holds Wi-Fi credentials, the setup network closes
 after 3 minutes. Restart the board, or forget the Wi-Fi settings (BOOT 10 s, or `wifi-reset` on the
 serial console).
@@ -161,8 +164,11 @@ of step, use **Help** in the Harmony app.
 
 ### 4. Map the buttons
 
-**With the Media Center profile:** import [extras/harmony/media-center.txt](extras/harmony/media-center.txt)
-in the web UI under "Share or restore mapping" (paste the text and click **Import**). Done.
+**With the Media Center profile:** nothing to do. A new bridge (firmware 0.2.4 or later) starts
+with the mapping from [extras/harmony/media-center.txt](extras/harmony/media-center.txt) built in, so
+it works without Wi-Fi. A bridge that already has a mapping keeps it; to switch to the built-in one,
+click **Load default** in the web UI under "Share or restore mapping" (or `defaults` on the serial
+console). With older firmware, paste the file there and click **Import**.
 
 **With another device:** in the web UI, click **Learn** next to a button and press the matching
 button on your Harmony. Repeat for every button. Use **Test** to send a key to the box directly.
@@ -202,7 +208,7 @@ If amber looks green on your board, flip `LED_SWAP_RG` in `platformio.ini`.
 
 ### Serial console (USB, 115200 baud)
 
-`keys`, `send <key>`, `learn <key>`, `clear <key>`, `map`, `status`, `unpair`, `wifi-reset`,
+`keys`, `send <key>`, `learn <key>`, `clear <key>`, `map`, `defaults`, `status`, `unpair`, `wifi-reset`,
 `raw <report> <usage>`, `scan [seconds]`
 
 `scan` logs the Bluetooth advertisements of nearby remotes byte for byte. That is how the
@@ -218,6 +224,7 @@ advertisement the box expects was found.
 | `GET /api/log` | Recent log lines |
 | `POST /update` (multipart, field `firmware`) | Firmware update with `firmware.bin` |
 | `GET /api/map`, `POST /api/map` (text) | Export or import the IR mapping |
+| `POST /api/map/defaults` | Replace the IR mapping by the built-in default (Media Center) |
 | `POST /api/scan?seconds=60` | Log the Bluetooth advertisements of nearby remotes |
 
 For Home Assistant, see [extras/home-assistant/local-rest-command.yaml](extras/home-assistant/local-rest-command.yaml).

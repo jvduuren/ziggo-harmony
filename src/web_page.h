@@ -52,6 +52,7 @@ them. <b>Test</b> sends the key to the box directly.</p>
 <textarea id="map" spellcheck="false"></textarea>
 <div class="row" style="margin-top:8px"><button onclick="loadMap()">Show current</button>
 <button onclick="saveMap()">Import</button>
+<button onclick="confirm('Replace the mapping by the built-in one for the Harmony device Windows Media Center?')&&post('/api/map/defaults').then(r=>r.text()).then(t=>{alert(t);load();})">Load default</button>
 <button class="danger" onclick="confirm('Forget all learned IR codes?')&&post('/api/clear-all').then(load)">Clear all</button></div></div>
 
 <div class="card"><h2>Maintenance</h2>

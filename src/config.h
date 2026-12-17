@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 
-#define FW_VERSION "0.2.3"
+#define FW_VERSION "0.2.4"
 
 // GPIO of the 38 kHz IR receiver output (VS1838B / TSOP38238). Set per board in platformio.ini.
 #ifndef IR_PIN
@@ -33,3 +33,7 @@ constexpr uint32_t kWifiResetHoldMs = 10000;
 
 constexpr const char* kHostname = "ziggo-remote";
 constexpr const char* kSetupApName = "ZiggoRemote-Setup";
+// How long the setup network stays open: with saved Wi-Fi credentials (network unreachable) and
+// without any (new bridge).
+constexpr uint32_t kPortalTimeoutSavedS = 180;
+constexpr uint32_t kPortalTimeoutNewS = 15 * 60;

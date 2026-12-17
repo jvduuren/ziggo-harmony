@@ -36,7 +36,10 @@ constexpr size_t kMaxCodesPerKey = 3;
 
 namespace keymap {
 
+// Loads the mapping from NVS; on the very first start it loads the built-in default mapping
+// (Harmony "Windows Media Center", extras/harmony/media-center.txt).
 void load();
+String loadDefaults();               // replaces the mapping by the built-in default
 int find(const char* id);            // key index, or -1
 int lookup(const IrCode& code);      // key index mapped to this IR code, or -1
 size_t codeCount(int index);
